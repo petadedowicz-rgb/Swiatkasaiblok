@@ -1,0 +1,25 @@
+name: Build obu pluginow
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Rozpakuj
+        run: |
+          unzip -o SwiatKasa.zip -d SwiatKasa
+          unzip -o SzafkaBlok.zip -d SzafkaBlok
+      - name: Buduj SwiatKasa
+        run: mvn -B -f SwiatKasa/pom.xml package
+      - name: Buduj SzafkaBlok
+        run: mvn -B -f SzafkaBlok/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pluginy
+          path: |
+            SwiatKasa/target/*.jar
+            SzafkaBlok/target/*.jar
